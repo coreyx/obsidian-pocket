@@ -2,7 +2,7 @@
 	"id": "pocket-sync",
 	"name": "Pocket Sync",
 	"version": "1.0.5",
-	"minAppVersion": "1.2.3",
+	"minAppVersion": "1.11.4",
 	"description": "Sync Pocket AI conversations and insights into Markdown notes.",
 	"author": "Maclean",
 	"authorUrl": "https://www.morizuru.co/",

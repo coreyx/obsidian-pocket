@@ -1,4 +1,4 @@
-import { App, ButtonComponent, PluginSettingTab, Setting } from "obsidian";
+import { App, ButtonComponent, PluginSettingTab, SecretComponent, Setting } from "obsidian";
 
 import { POCKET_API_KEYS_URL, SUPPORTED_FILENAME_TOKENS } from "./constants";
 import type PocketSyncPlugin from "./main";
@@ -11,7 +11,7 @@ export function sanitizeSettings(settings: Partial<PocketSyncSettings>): PocketS
 	return {
 		...DEFAULT_SETTINGS,
 		...settings,
-		apiKey: settings.apiKey?.trim() ?? DEFAULT_SETTINGS.apiKey,
+		apiKeySecretName: settings.apiKeySecretName?.trim() ?? DEFAULT_SETTINGS.apiKeySecretName,
 		includeTags: settings.includeTags?.trim() ?? DEFAULT_SETTINGS.includeTags,
 		excludeTags: settings.excludeTags?.trim() ?? DEFAULT_SETTINGS.excludeTags,
 		insightsTag: settings.insightsTag?.trim() || DEFAULT_SETTINGS.insightsTag,
@@ -43,7 +43,7 @@ export class PocketSyncSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName("Overview").setHeading();
 		const overviewParagraph = containerEl.createEl("p");
 		overviewParagraph.appendText("Sync your conversations, summaries, action items, mind maps, and insights into markdown notes. ");
-		overviewParagraph.appendText("Imported notes contain copies of your Pocket data, and the API key is stored in Obsidian's local plugin data without encryption.");
+		overviewParagraph.appendText("Imported notes contain copies of your Pocket data. The API key is kept in Obsidian secret storage, not in the plugin data file.");
 
 		this.renderStatusSection(containerEl);
 		this.renderSetupActions(containerEl);
@@ -97,14 +97,14 @@ export class PocketSyncSettingTab extends PluginSettingTab {
 		this.addSectionHeading(containerEl, "Authentication and privacy");
 		new Setting(containerEl)
 			.setName("API key")
-			.setDesc("Use your API key for direct sync.")
-			.addText((text) => {
-				text.setValue(this.plugin.settings.apiKey);
-				text.inputEl.type = "password";
-				text.onChange(async (value) => {
-					await this.plugin.updateSettings({ apiKey: value });
-				});
-			});
+				.setDesc("Select or create a secret that holds your API key. Only the secret's name is saved in the plugin data.")
+				.addComponent((el) =>
+					new SecretComponent(this.app, el)
+						.setValue(this.plugin.settings.apiKeySecretName)
+						.onChange(async (value) => {
+							await this.plugin.updateSettings({ apiKeySecretName: value ?? "" });
+						}),
+				);
 
 		new Setting(containerEl)
 			.setName("Verbose sync logging")

@@ -7,6 +7,7 @@ import { PocketSyncSettingTab, sanitizeSettings } from "./settings";
 import { SyncStateStore } from "./sync/stateStore";
 import { SyncService } from "./sync/syncService";
 import { SyncReportModal } from "./ui/SyncReportModal";
+import { migrateLegacyApiKey, readApiKey } from "./utils/secrets";
 
 export default class PocketSyncPlugin extends Plugin {
 	settings: PocketSyncSettings = { ...DEFAULT_SETTINGS };
@@ -33,7 +34,7 @@ export default class PocketSyncPlugin extends Plugin {
 		this.addSettingTab(this.settingTab);
 		this.refreshAutoSyncRegistration();
 
-		if (this.settings.runOnStartup && this.settings.apiKey.trim()) {
+		if (this.settings.runOnStartup && this.hasApiKey()) {
 			void this.runSync({
 				scope: "all",
 				reason: "startup",
@@ -47,6 +48,13 @@ export default class PocketSyncPlugin extends Plugin {
 
 	async loadPluginData(): Promise<void> {
 		const loadedData = (await this.loadData()) as PluginData | null;
+
+		// Versions before secret storage saved the key in data.json; move it out
+		// and rewrite the file so no key material stays on disk.
+		const needsSave = loadedData?.settings
+			? migrateLegacyApiKey(loadedData.settings as unknown as Record<string, unknown>, this.app.secretStorage)
+			: false;
+
 		this.settings = sanitizeSettings({
 			...DEFAULT_SETTINGS,
 			...(loadedData?.settings ?? {}),
@@ -70,6 +78,15 @@ export default class PocketSyncPlugin extends Plugin {
 			this.syncState.lastSyncMessage = "Previous Pocket sync was interrupted. Run sync again to retry.";
 			this.syncState.consecutiveFailures += 1;
 		}
+
+		if (needsSave) {
+			await this.savePluginData();
+		}
+	}
+
+	/** Whether the selected secret currently holds an API key; used to skip background sync when it doesn't. */
+	private hasApiKey(): boolean {
+		return readApiKey(this.app.secretStorage, this.settings.apiKeySecretName) !== "";
 	}
 
 	async savePluginData(): Promise<void> {
@@ -150,7 +167,7 @@ export default class PocketSyncPlugin extends Plugin {
 	private refreshAutoSyncRegistration(): void {
 		this.clearAutoSyncInterval();
 
-		if (!this.settings.autoSyncEnabled || !this.settings.apiKey.trim()) {
+		if (!this.settings.autoSyncEnabled || !this.hasApiKey()) {
 			return;
 		}
 

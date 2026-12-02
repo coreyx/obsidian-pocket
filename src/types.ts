@@ -27,7 +27,8 @@ export type SyncReason =
 	| "test-connection";
 
 export interface PocketSyncSettings {
-	apiKey: string;
+	/** Id of the Obsidian secret holding the Pocket API key; the key itself is never persisted here. */
+	apiKeySecretName: string;
 	verboseSyncLogging: boolean;
 	syncConversations: boolean;
 	syncInsights: boolean;
@@ -257,7 +258,7 @@ export interface SyncNoteSpec {
 }
 
 export const DEFAULT_SETTINGS: PocketSyncSettings = {
-	apiKey: "",
+	apiKeySecretName: "",
 	verboseSyncLogging: false,
 	syncConversations: true,
 	syncInsights: true,

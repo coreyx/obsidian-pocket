@@ -18,6 +18,7 @@ import type {
 	SyncReport,
 } from "../types";
 import { subtractDays, toPocketDateString } from "../utils/date";
+import { MISSING_API_KEY_MESSAGE, readApiKey } from "../utils/secrets";
 import { SyncStateStore } from "./stateStore";
 
 interface SyncWindow {
@@ -44,7 +45,7 @@ export class SyncService {
 
 	async testConnection(): Promise<{ tagCount: number }> {
 		const settings = this.getSettings();
-		const api = new PocketApi(settings);
+		const api = new PocketApi(settings, this.resolveApiKey(settings));
 		const result = await api.testConnection();
 		this.stateStore.recordConnectionSuccess(new Date().toISOString());
 		await this.stateStore.persist();
@@ -63,6 +64,20 @@ export class SyncService {
 		} finally {
 			this.activeSync = null;
 		}
+	}
+
+	/**
+	 * Looks the API key up in Obsidian secret storage at the moment it is needed,
+	 * so the key is never held in settings or written to disk by this plugin.
+	 *
+	 * @throws PocketApiError with a "set your API key" message when no secret is selected or it is empty.
+	 */
+	private resolveApiKey(settings: PocketSyncSettings): string {
+		const apiKey = readApiKey(this.app.secretStorage, settings.apiKeySecretName);
+		if (!apiKey) {
+			throw new PocketApiError(MISSING_API_KEY_MESSAGE);
+		}
+		return apiKey;
 	}
 
 	shouldPauseAutoSync(settings: PocketSyncSettings): boolean {
@@ -102,9 +117,7 @@ export class SyncService {
 		this.stateStore.beginSync(syncStartedAt);
 
 		try {
-			if (!settings.apiKey.trim()) {
-				throw new PocketApiError("Add a Pocket API key in the Pocket Sync settings before running sync.");
-			}
+			const apiKey = this.resolveApiKey(settings);
 
 			if (!settings.syncConversations && !settings.syncInsights) {
 				report.warnings.push("Both conversation sync and insight sync are disabled.");
@@ -115,7 +128,7 @@ export class SyncService {
 			}
 
 			await this.updateProgress("Testing Pocket connection.");
-			const api = new PocketApi(settings, async (waitMs) => {
+			const api = new PocketApi(settings, apiKey, async (waitMs) => {
 				await this.updateProgress(`Pocket API rate limit reached. Waiting ${Math.ceil(waitMs / 1000)} seconds before continuing.`);
 			});
 			await api.testConnection();

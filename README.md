@@ -31,7 +31,7 @@ Sync Pocket AI conversations and insights into Markdown notes.
 ## Notes
 
 - Imported notes contain copies of your Pocket data
-- Your API key is stored in local Obsidian plugin data
+- Your API key is kept in Obsidian secret storage (requires Obsidian 1.11.4 or later), not in the plugin data file. Keys saved by earlier versions are moved there automatically on first load
 - No telemetry
 - No backend
 - No audio downloads

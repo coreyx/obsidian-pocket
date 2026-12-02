@@ -55,8 +55,13 @@ export class PocketApi {
 		resetAt: null,
 	};
 
-	constructor(settings: PocketSyncSettings, onRateLimitWait?: RateLimitWaitHandler) {
-		this.apiKey = settings.apiKey.trim();
+	/**
+	 * @param settings Plugin settings (the API key is not part of them; see `apiKey`).
+	 * @param apiKey Key resolved from Obsidian secret storage by the caller.
+	 * @param onRateLimitWait Called when a request must wait for the rate limit to reset.
+	 */
+	constructor(settings: PocketSyncSettings, apiKey: string, onRateLimitWait?: RateLimitWaitHandler) {
+		this.apiKey = apiKey.trim();
 		this.retryCount = DEFAULT_RETRY_COUNT;
 		this.retryDelayMs = DEFAULT_RETRY_DELAY_MS;
 		this.timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
