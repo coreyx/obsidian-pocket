@@ -13,11 +13,22 @@ Sync Pocket AI conversations and insights into Markdown notes.
 - Writes Pocket metadata as normal Obsidian properties
 - Keeps note content in a managed block so you can add your own notes around it
 
+## Install with BRAT
+
+Use [BRAT](https://github.com/TfTHacker/obsidian42-brat) (Beta Reviewers Auto-update Tester) to install Pocket Sync from GitHub and keep it updated:
+
+1. Install and enable **BRAT** from **Settings -> Community plugins**
+2. Open the command palette and run `BRAT: Plugins: Add a beta plugin for testing`
+3. Enter this repository's URL: `https://github.com/coreyx/obsidian-pocket`
+4. Select **Add plugin**, then enable **Pocket Sync** in **Settings -> Community plugins**
+
+BRAT installs the latest GitHub release and checks for updates on its own. Pocket Sync requires Obsidian 1.11.4 or later.
+
 ## Setup
 
 1. Generate a Pocket API key at [Pocket API keys](https://app.heypocket.com/app/settings/api-keys)
 2. Open **Settings -> Community plugins -> Pocket Sync**
-3. Paste your API key
+3. Under **Authentication and privacy**, select or create a secret that holds your API key
 4. Click `Test connection`
 5. Click `Sync now` or use the ribbon button
 
