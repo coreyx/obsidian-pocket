@@ -3,6 +3,7 @@
 	"version": "1.0.5",
 	"description": "Sync Pocket AI conversations and insights into Markdown notes.",
 	"main": "main.js",
+	"packageManager": "pnpm@12.6.0",
 	"type": "module",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
