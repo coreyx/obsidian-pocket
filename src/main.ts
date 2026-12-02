@@ -103,14 +103,14 @@ export default class PocketSyncPlugin extends Plugin {
 		});
 		await this.savePluginData();
 		this.refreshAutoSyncRegistration();
-		this.settingTab?.display();
+		this.settingTab?.refresh();
 	}
 
 	async runSync(options: SyncOptions): Promise<SyncReport> {
 		new Notice("Pocket sync started. This may take a few minutes.", 4000);
-		this.settingTab?.display();
+		this.settingTab?.refresh();
 		const refreshIntervalId = window.setInterval(() => {
-			this.settingTab?.display();
+			this.settingTab?.refresh();
 		}, 2000);
 
 		try {
@@ -129,7 +129,7 @@ export default class PocketSyncPlugin extends Plugin {
 		} finally {
 			window.clearInterval(refreshIntervalId);
 			this.refreshAutoSyncRegistration();
-			this.settingTab?.display();
+			this.settingTab?.refresh();
 		}
 	}
 
@@ -141,7 +141,7 @@ export default class PocketSyncPlugin extends Plugin {
 			const message = error instanceof Error ? error.message : "Pocket connection failed.";
 			new Notice(message, 8000);
 		}
-		this.settingTab?.display();
+		this.settingTab?.refresh();
 	}
 
 	openLastSyncReport(): void {

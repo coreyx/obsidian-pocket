@@ -36,6 +36,19 @@ export class PocketSyncSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	/**
+	 * Re-renders the tab after settings or sync status change.
+	 *
+	 * Goes through one method so the single lint exemption below covers every caller.
+	 * `display()` is deprecated since Obsidian 1.13.0, but this plugin supports
+	 * 1.11.4 and later, and Obsidian documents `display()` as the fallback for
+	 * versions older than 1.13.0.
+	 */
+	refresh(): void {
+		// eslint-disable-next-line @typescript-eslint/no-deprecated -- required for Obsidian < 1.13.0
+		this.display();
+	}
+
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
